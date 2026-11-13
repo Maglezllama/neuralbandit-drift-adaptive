@@ -60,7 +60,8 @@ class NeuralBandit1:
         for network in self.networks.values():
             initialize_network(network)
 
-    def select_action(self, context):
+    
+    def get_action_probabilities(self, context):
         x = torch.as_tensor(context, dtype=torch.float32)
 
         with torch.no_grad():
@@ -77,6 +78,15 @@ class NeuralBandit1:
         )
         probabilities[greedy_index] += 1 - self.gamma
 
+        return probabilities, predicted_rewards
+
+
+    
+    def select_action(self, context):
+        probabilities, predicted_rewards = (
+            self.get_action_probabilities(context)
+        )
+
         selected_index = self.rng.choice(
             self.n_actions,
             p=probabilities
@@ -86,6 +96,7 @@ class NeuralBandit1:
         selection_probability = probabilities[selected_index]
 
         return selected_action, selection_probability, predicted_rewards
+
 
     def update(self, context, action, reward, probability):
         network = self.networks[str(action)]
