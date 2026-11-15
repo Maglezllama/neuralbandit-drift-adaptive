@@ -23,3 +23,4 @@ data/*.npz
 results/*.pkl
 results/*.npy
 results/*.npz
+results/**
