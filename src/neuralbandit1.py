@@ -1,127 +1,124 @@
 import numpy as np
-import torch
-import torch.nn as nn
 
 
-class RewardNetwork(nn.Module):
-    def __init__(self, input_dim, hidden_dim):
-        super().__init__()
-
-        self.network = nn.Sequential(
-            nn.Linear(input_dim, hidden_dim),
-            nn.Sigmoid(),
-            nn.Linear(hidden_dim, 1),
-            nn.Sigmoid()
-        )
-
-    def forward(self, x):
-        return self.network(x)
-
-
-def initialize_network(network):
-    for module in network.modules():
-        if isinstance(module, nn.Linear):
-            nn.init.uniform_(
-                module.weight,
-                a=-0.5,
-                b=0.5
-            )
-            nn.init.zeros_(module.bias)
+def sigmoid(z):
+    # Clipping avoids overflow warnings; the result is unchanged in float64
+    return 1.0 / (1.0 + np.exp(-np.clip(z, -500, 500)))
 
 
 class NeuralBandit1:
+    """
+    NeuralBandit1 (Allesiardo, Féraud and Bouneffouf, 2014).
+
+    One multilayer perceptron per action, each with one hidden layer and
+    sigmoid activations, trained online with a quadratic loss.
+
+    The weights of the K networks are stored together in NumPy arrays so that
+    all K reward predictions are computed in a single operation:
+
+        W1: (K, C, D)   input -> hidden weights
+        b1: (K, C)      hidden biases
+        W2: (K, C)      hidden -> output weights
+        b2: (K,)        output biases
+
+    where K is the number of actions, C the number of hidden neurons and
+    D the number of input features.
+    """
+
     def __init__(
         self,
         input_dim,
-        actions,
+        n_actions=7,
         hidden_dim=5,
         learning_rate=0.01,
         gamma=0.005,
         seed=710
     ):
-        torch.manual_seed(seed)
+        # Local random generator (does not affect other agents)
         self.rng = np.random.default_rng(seed)
 
+        # Store hyperparameters
         self.input_dim = input_dim
-        self.actions = np.asarray(actions)
-        self.n_actions = len(self.actions)
+        self.n_actions = n_actions
         self.hidden_dim = hidden_dim
         self.learning_rate = learning_rate
         self.gamma = gamma
 
-        self.networks = nn.ModuleDict({
-            str(action): RewardNetwork(
-                input_dim=input_dim,
-                hidden_dim=hidden_dim
-            )
-            for action in self.actions
-        })
+        K, C, D = n_actions, hidden_dim, input_dim
 
-        for network in self.networks.values():
-            initialize_network(network)
+        # Weights initialized uniformly in [-0.5, 0.5] (Algorithm 1)
+        self.W1 = self.rng.uniform(-0.5, 0.5, size=(K, C, D))
+        self.W2 = self.rng.uniform(-0.5, 0.5, size=(K, C))
 
-    
+        # Biases initialized to zero (implementation choice)
+        self.b1 = np.zeros((K, C))
+        self.b2 = np.zeros(K)
+
+    def predict(self, context):
+        """
+        Predict the reward of every action for a given context.
+        Returns an array of shape (K,).
+        """
+        x = np.asarray(context, dtype=np.float64)
+
+        # Hidden layer for all K networks at once: (K, C)
+        hidden = sigmoid(np.einsum("kcd,d->kc", self.W1, x) + self.b1)
+
+        # Output layer for all K networks at once: (K,)
+        return sigmoid(np.einsum("kc,kc->k", self.W2, hidden) + self.b2)
+
     def get_action_probabilities(self, context):
-        x = torch.as_tensor(context, dtype=torch.float32)
+        """
+        Compute P_t(k) = (1 - gamma) * 1[k = k_hat] + gamma / K.
+        """
+        predicted_rewards = self.predict(context)
+        greedy_index = int(np.argmax(predicted_rewards))
 
-        with torch.no_grad():
-            predicted_rewards = np.array([
-                self.networks[str(action)](x).item()
-                for action in self.actions
-            ])
-
-        greedy_index = np.argmax(predicted_rewards)
-
-        probabilities = np.full(
-            self.n_actions,
-            self.gamma / self.n_actions
-        )
+        probabilities = np.full(self.n_actions, self.gamma / self.n_actions)
         probabilities[greedy_index] += 1 - self.gamma
 
         return probabilities, predicted_rewards
 
-
-    
     def select_action(self, context):
-        probabilities, predicted_rewards = (
-            self.get_action_probabilities(context)
-        )
+        """
+        Sample an action from P_t.
+        Returns the action, its selection probability and all predictions.
+        """
+        probabilities, predicted_rewards = self.get_action_probabilities(context)
 
-        selected_index = self.rng.choice(
-            self.n_actions,
-            p=probabilities
-        )
+        action = int(self.rng.choice(self.n_actions, p=probabilities))
+        selection_probability = probabilities[action]
 
-        selected_action = self.actions[selected_index]
-        selection_probability = probabilities[selected_index]
-
-        return selected_action, selection_probability, predicted_rewards
-
+        return action, selection_probability, predicted_rewards
 
     def update(self, context, action, reward, probability):
-        network = self.networks[str(action)]
+        """
+        Importance-weighted update of the network of the played action only:
 
-        x = torch.as_tensor(context, dtype=torch.float32)
-        reward_tensor = torch.tensor(
-            [reward],
-            dtype=torch.float32
-        )
+            L_t = (1 / (2 * P_t(a_t))) * (N^{a_t}(x_t) - r_t)^2
 
-        predicted_reward = network(x)
+        Gradients are computed with explicit backpropagation.
+        Returns the importance-weighted loss.
+        """
+        k = action
+        x = np.asarray(context, dtype=np.float64)
 
-        loss = (
-            0.5
-            * (predicted_reward - reward_tensor).pow(2).mean()
-            / probability
-        )
+        # Forward pass for the selected network only
+        hidden = sigmoid(self.W1[k] @ x + self.b1[k])
+        output = sigmoid(self.W2[k] @ hidden + self.b2[k])
 
-        network.zero_grad()
-        loss.backward()
+        # Importance weight
+        weight = 1.0 / probability
 
-        with torch.no_grad():
-            for parameter in network.parameters():
-                parameter -= (
-                    self.learning_rate * parameter.grad
-                )
+        # Backpropagation (sigmoid derivative: s * (1 - s))
+        delta_output = (output - reward) * output * (1 - output) * weight
+        delta_hidden = delta_output * self.W2[k] * hidden * (1 - hidden)
 
-        return loss.item()
+        # Gradient descent step
+        lr = self.learning_rate
+        self.W2[k] -= lr * delta_output * hidden
+        self.b2[k] -= lr * delta_output
+        self.W1[k] -= lr * np.outer(delta_hidden, x)
+        self.b1[k] -= lr * delta_hidden
+
+        return 0.5 * weight * (output - reward) ** 2
