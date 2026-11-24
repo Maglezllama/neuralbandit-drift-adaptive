@@ -14,13 +14,7 @@ __pycache__/
 venv/
 
 # Data files
-data/*.pkl
-data/*.csv
-data/*.npy
-data/*.npz
+data/**
 
 # Generated experiment results
-results/*.pkl
-results/*.npy
-results/*.npz
 results/**
