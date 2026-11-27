@@ -14,7 +14,16 @@ __pycache__/
 venv/
 
 # Data files
-data/**
+data/*.pkl
+data/*.csv
+data/*.npy
+data/*.npz
 
-# Generated experiment results
-results/**
+# Generated experiment results (binary files in any subfolder)
+results/**/*.pkl
+results/**/*.npy
+results/**/*.npz
+
+# Old PyTorch results saved inside notebooks/
+notebooks/results/
+*.pt
