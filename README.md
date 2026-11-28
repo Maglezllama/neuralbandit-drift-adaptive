@@ -2,7 +2,7 @@
 
 Implementation and evaluation of Neural Bandit algorithms in stationary and non-stationary environments, including adaptation mechanisms for concept drift and comparison against baseline methods.
 
-## Project Structure
+## Project structure
 
 ```text
 neuralbandit-drift-adaptive/
@@ -24,7 +24,7 @@ neuralbandit-drift-adaptive/
 - Git
 - Conda (optional)
 
-## Environment Setup
+## Environment setup
 
 The environment can be configured using Conda and the `Makefile`, or alternatively using Python's built-in `venv`, without requiring Conda.
 
@@ -97,7 +97,7 @@ python -c "import site; from pathlib import Path; Path(site.getsitepackages()[0]
 python -m ipykernel install --user --name neuralbandit-drift --display-name "Python (NeuralBandit Drift)"
 ```
 
-## Experimental Workflow
+## Experimental workflow
 
 After setting up the environment, execute the notebooks in numerical order, starting with `01` and ending with `12`.
 
@@ -118,11 +118,11 @@ The notebooks follow a sequential workflow: they introduce the data and experime
 | `11_baselines.ipynb` | Implements and evaluates baseline methods for comparison. |
 | `12_comparison.ipynb` | Compares the experimental approaches and summarizes their results. |
 
-**Results and Visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated.
+**Results and visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated.
 
 **Important:** Run the notebooks in the specified order to reproduce the complete experimental workflow and obtain the final comparison results. Execute all cells in each notebook before moving to the next one.
 
-## Using the Project
+## Using the project
 
 Once the environment is configured, open Jupyter Notebook or JupyterLab and select the following kernel:
 
@@ -141,7 +141,7 @@ from src.neuralbandit2 import NeuralBandit2
 
 There is no need to manually add `sys.path` or define the project root in each notebook.
 
-## Important Notes
+## Important notes
 
 - Run the installation commands from the repository root directory.
 
