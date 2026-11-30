@@ -2,12 +2,14 @@
 
 Implementation and evaluation of Neural Bandit algorithms in stationary and non-stationary environments, including adaptation mechanisms for concept drift and comparison against baseline methods.
 
+This project reproduces *A Neural Networks Committee for the Contextual Bandit Problem* (Allesiardo, Féraud and Bouneffouf, ICONIP 2014, LNCS 8834, pp. 374–381) on the Forest Cover Type dataset, and extends it with importance-weight clipping, Hedge-based model selection and a drift-adaptive learning rate.
+
 ## Project structure
 
 ```text
 neuralbandit-drift-adaptive/
 │
-├── data/               # Datasets
+├── data/               # Datasets (created by Notebook 01)
 ├── notebooks/          # Experiments and analysis
 ├── results/            # Results and metrics
 ├── src/                # Algorithms and environment implementations
@@ -17,6 +19,20 @@ neuralbandit-drift-adaptive/
 ├── requirements.txt
 └── README.md
 ```
+
+## Where to find each component
+
+| Component | Location |
+|---|---|
+| Source code | `src/` |
+| Data preparation | `notebooks/01_data_exploration.ipynb` |
+| Bandit environment (including drift) | `src/environment.py`, `notebooks/02_contextual_bandit_environment.ipynb` |
+| Original NeuralBandit algorithms | `src/neuralbandit1.py`, `src/neuralbandit2.py`, `src/neuralbandit3.py`, `src/exp3.py`, Notebooks 03–05 |
+| Proposed method (clipping, Hedge, drift-adaptive learning rate) | `src/adaptive_learning_rate.py`, Notebooks 06 and 08–10 |
+| Baselines (LinUCB, CTS, Banditron) | `src/baselines.py`, Notebook 11 |
+| Experiment configurations | Configuration cell at the top of each notebook |
+| Results, plots and tables | `results/` and the outputs of each notebook; final comparison in Notebook 12 |
+| Environment specification | `requirements.txt`, `Makefile`, `pyproject.toml` |
 
 ## Requirements
 
@@ -97,82 +113,45 @@ python -c "import site; from pathlib import Path; Path(site.getsitepackages()[0]
 python -m ipykernel install --user --name neuralbandit-drift --display-name "Python (NeuralBandit Drift)"
 ```
 
+In the notebooks, select the kernel **Python (NeuralBandit Drift)**.
+
+## Data
+
+The dataset is not stored in the repository. `01_data_exploration.ipynb` downloads the Forest Cover Type dataset with scikit-learn (an internet connection is required the first time), discretizes the numerical features and saves `data/X_processed.npy` and `data/y.npy`. **Run Notebook 01 before any other notebook.**
+
 ## Experimental workflow
 
 After setting up the environment, execute the notebooks in numerical order, starting with `01` and ending with `12`.
 
-The notebooks follow a sequential workflow: they introduce the data and experimental environment, implement the algorithms, evaluate adaptive approaches, and finally compare their performance.
+The notebooks follow a sequential workflow: they introduce the data and experimental environment, implement the algorithms, evaluate adaptive approaches, and finally compare their performance. Notebooks 09 and 10 load the runs of the original algorithms saved by Notebooks 04–07, and Notebook 12 only loads the results of the other notebooks, so it must be run last.
 
-| Notebook | Description |
-|---|---|
-| `01_data_exploration.ipynb` | Explores and analyzes the dataset used in the experiments. |
-| `02_contextual_bandit_environment.ipynb` | Introduces and tests the contextual bandit environment. |
-| `03_neuralbandit1.ipynb` | Implements and evaluates the NeuralBandit 1 algorithm. |
-| `04_neuralbandit2.ipynb` | Implements and evaluates the NeuralBandit 2 algorithm. |
-| `05_neuralbandit3.ipynb` | Implements and evaluates the NeuralBandit 3 algorithm. |
-| `06_neuralbandit3_modified.ipynb` | Evaluates a modified version of NeuralBandit 3. |
-| `07_nonstationary.ipynb` | Introduces non-stationary settings into the experimental analysis. |
-| `08_neuralbandit1_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 1. |
-| `09_neuralbandit2_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 2. |
-| `10_neuralbandit3_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 3. |
-| `11_baselines.ipynb` | Implements and evaluates baseline methods for comparison. |
-| `12_comparison.ipynb` | Compares the experimental approaches and summarizes their results. |
+| Notebook | Description | Approx. time (full protocol) |
+|---|---|---|
+| `01_data_exploration.ipynb` | Explores and analyzes the dataset used in the experiments. | 2 min |
+| `02_contextual_bandit_environment.ipynb` | Introduces and tests the contextual bandit environment. | < 1 min |
+| `03_neuralbandit1.ipynb` | Implements and evaluates the NeuralBandit 1 algorithm. | 15 min |
+| `04_neuralbandit2.ipynb` | Implements and evaluates the NeuralBandit 2 algorithm. | 3 h |
+| `05_neuralbandit3.ipynb` | Implements and evaluates the NeuralBandit 3 algorithm. | 2.5 h |
+| `06_neuralbandit3_modified.ipynb` | Evaluates a modified version of NeuralBandit 3. | 3.5 h |
+| `07_nonstationary.ipynb` | Introduces non-stationary settings into the experimental analysis. | 8.5 h |
+| `08_neuralbandit1_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 1. | 2 h |
+| `09_neuralbandit2_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 2. | 12 h |
+| `10_neuralbandit3_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 3. | 6.5 h |
+| `11_baselines.ipynb` | Implements and evaluates baseline methods for comparison. | 1 h |
+| `12_comparison.ipynb` | Compares the experimental approaches and summarizes their results. | 1 min |
+
+Times are approximate, measured on a laptop with one notebook running at a time. All experiments use 10 runs of 2,500,000 interactions with seeds 710–719.
+
+### Saved runs
+
+Notebooks 04–11 save each run as an `.npz` file in `results/` and load it if it already exists, instead of running it again. To rerun an experiment from scratch, delete its `.npz` files. The `.npz` files are not stored in the repository; the per-run summaries (`run_summaries.csv`) are.
+
+### Quick test
+
+To check that the code runs without waiting for the full protocol, set `N_RUNS = 1` in the configuration cell of each notebook (and also `N_STATIONARY_RUNS = 1` in Notebooks 09 and 10). With the same seeds, the results of each run are identical to those of the full protocol; only the averages over runs change.
 
 **Results and visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated.
 
-**Important:** Run the notebooks in the specified order to reproduce the complete experimental workflow and obtain the final comparison results. Execute all cells in each notebook before moving to the next one.
+## Reference
 
-## Using the project
-
-Once the environment is configured, open Jupyter Notebook or JupyterLab and select the following kernel:
-
-```text
-Python (NeuralBandit Drift)
-```
-
-Modules from `src/` can now be imported directly into the notebooks.
-
-For example:
-
-```python
-from src.environment import ContextualBanditEnvironment
-from src.neuralbandit2 import NeuralBandit2
-```
-
-There is no need to manually add `sys.path` or define the project root in each notebook.
-
-## Important notes
-
-- Run the installation commands from the repository root directory.
-
-- If the project is moved to another location, update the `.pth` file from the new project root directory.
-
-  **For Conda:**
-
-  ```bash
-  conda activate neuralbandit-drift
-
-  python -c "import site; from pathlib import Path; Path(site.getsitepackages()[0], 'neuralbandit_drift.pth').write_text(str(Path.cwd().resolve()) + '\n')"
-  ```
-
-  **For Python venv:**
-
-  macOS / Linux:
-
-  ```bash
-  source .venv/bin/activate
-
-  python -c "import site; from pathlib import Path; Path(site.getsitepackages()[0], 'neuralbandit_drift.pth').write_text(str(Path.cwd().resolve()) + '\n')"
-  ```
-
-  Windows:
-
-  ```powershell
-  .venv\Scripts\activate
-
-  python -c "import site; from pathlib import Path; Path(site.getsitepackages()[0], 'neuralbandit_drift.pth').write_text(str(Path.cwd().resolve()) + '\n')"
-  ```
-
-- If new dependencies are added, include them in `requirements.txt` and install them in the active environment.
-
-- Make sure to select the `Python (NeuralBandit Drift)` kernel before running the notebooks.
+R. Allesiardo, R. Féraud and D. Bouneffouf. *A Neural Networks Committee for the Contextual Bandit Problem.* In Neural Information Processing (ICONIP 2014), Lecture Notes in Computer Science, vol. 8834, pp. 374–381. Springer, 2014. doi:10.1007/978-3-319-12637-1_47
