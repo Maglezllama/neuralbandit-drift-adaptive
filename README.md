@@ -129,10 +129,10 @@ The notebooks follow a sequential workflow: they introduce the data and experime
 |---|---|---|
 | `01_data_exploration.ipynb` | Explores and analyzes the dataset used in the experiments. | 2 min |
 | `02_contextual_bandit_environment.ipynb` | Introduces and tests the contextual bandit environment. | < 1 min |
-| `03_neuralbandit1.ipynb` | Implements and evaluates the NeuralBandit 1 algorithm. | 15 min |
-| `04_neuralbandit2.ipynb` | Implements and evaluates the NeuralBandit 2 algorithm. | 3 h |
-| `05_neuralbandit3.ipynb` | Implements and evaluates the NeuralBandit 3 algorithm. | 2.5 h |
-| `06_neuralbandit3_modified.ipynb` | Evaluates a modified version of NeuralBandit 3. | 3.5 h |
+| `03_neuralbandit1_stationary.ipynb` | Implements and evaluates the NeuralBandit 1 algorithm. | 15 min |
+| `04_neuralbandit2_stationary.ipynb` | Implements and evaluates the NeuralBandit 2 algorithm. | 3 h |
+| `05_neuralbandit3_original_stationary.ipynb` | Implements and evaluates the NeuralBandit 3 algorithm. | 2.5 h |
+| `06_neuralbandit3_modified_stationary.ipynb` | Evaluates a modified version of NeuralBandit 3. | 3.5 h |
 | `07_nonstationary.ipynb` | Introduces non-stationary settings into the experimental analysis. | 8.5 h |
 | `08_neuralbandit1_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 1. | 2 h |
 | `09_neuralbandit2_adaptive.ipynb` | Evaluates an adaptive version of NeuralBandit 2. | 12 h |
