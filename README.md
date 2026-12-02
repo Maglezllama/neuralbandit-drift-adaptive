@@ -17,6 +17,7 @@ neuralbandit-drift-adaptive/
 ├── Makefile
 ├── pyproject.toml
 ├── requirements.txt
+├── run_pipeline.sh
 └── README.md
 ```
 
@@ -32,7 +33,7 @@ neuralbandit-drift-adaptive/
 | Baselines (LinUCB, CTS, Banditron) | `src/baselines.py`, Notebook 11 |
 | Experiment configurations | Configuration cell at the top of each notebook |
 | Results, plots and tables | `results/` and the outputs of each notebook; final comparison in Notebook 12 |
-| Environment specification | `requirements.txt`, `Makefile`, `pyproject.toml` |
+| Environment specification | `requirements.txt`, `Makefile`, `pyproject.toml`, `run_pipeline.sh` |
 
 ## Requirements
 
@@ -121,7 +122,7 @@ The dataset is not stored in the repository. `01_data_exploration.ipynb` downloa
 
 ## Experimental workflow
 
-After setting up the environment, execute the notebooks in numerical order, starting with `01` and ending with `12`.
+After setting up the environment, execute the notebooks in numerical order, starting with `01` and ending with `12`. You can open them one by one, or run the whole sequence from the terminal (see [Running all notebooks from the terminal](#running-all-notebooks-from-the-terminal)).
 
 The notebooks follow a sequential workflow: they introduce the data and experimental environment, implement the algorithms, evaluate adaptive approaches, and finally compare their performance. Notebooks 09 and 10 load the runs of the original algorithms saved by Notebooks 04–07, and Notebook 12 only loads the results of the other notebooks, so it must be run last.
 
@@ -141,6 +142,43 @@ The notebooks follow a sequential workflow: they introduce the data and experime
 | `12_comparison.ipynb` | Compares the experimental approaches and summarizes their results. | 1 min |
 
 Times are approximate, measured on a laptop with one notebook running at a time. All experiments use 10 runs of 2,500,000 interactions with seeds 710–719.
+
+### Running all notebooks from the terminal
+
+Instead of opening each notebook manually, you can run the full sequence (`01` to `12`, in order) with a single command. Run it from the project root. If a notebook fails, execution stops.
+
+**Option 1: Makefile**
+
+```bash
+make run
+```
+
+This uses the Python of the `neuralbandit-drift` Conda environment created by `make install`, so you do not need to activate it first. Each notebook is executed and **overwritten in place** with its outputs (`--inplace`), so the `.ipynb` files will show as modified in git.
+
+**Option 2: Shell script (no `make` required)**
+
+The script does not activate the environment by itself, so activate it first (in the same terminal):
+
+```bash
+conda activate neuralbandit-drift
+```
+
+Then launch the script in either of these ways:
+
+```bash
+# A) make it executable (first time only) and run it
+chmod +x run_pipeline.sh
+./run_pipeline.sh
+
+# B) or run it through bash, without chmod
+bash run_pipeline.sh
+```
+
+The executed copies are written to a temporary directory that is deleted when the script ends, so the original `.ipynb` files are **not modified**. Anything the notebooks save by themselves (`data/`, `results/`) is still generated normally.
+
+In both options the order is defined explicitly in a `NOTEBOOKS` list (in the `Makefile` and in `run_pipeline.sh`, respectively). To skip a notebook, remove or comment out its line.
+
+> **Note:** the full protocol takes roughly 40 hours in total (see the table above). Because Notebooks 04–11 reuse the `.npz` files already saved in `results/`, you can safely stop and rerun the pipeline: finished runs are loaded instead of recomputed. For a quick check, set `N_RUNS = 1` as described in [Quick test](#quick-test) before launching.
 
 ### Saved runs
 
