@@ -159,8 +159,16 @@ This uses the Python of the `neuralbandit-drift` Conda environment created by `m
 
 The script does not activate the environment by itself, so activate it first (in the same terminal):
 
+macOS / Linux:
+
 ```bash
-conda activate neuralbandit-drift
+source .venv/bin/activate
+```
+
+Windows:
+
+```powershell
+.venv\Scripts\activate
 ```
 
 Then launch the script in either of these ways:

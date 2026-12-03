@@ -30,9 +30,4 @@ install:
 	$(ENV_PYTHON) -m ipykernel install --user --name $(ENV_NAME) --display-name "Python (NeuralBandit Drift)"
 
 run:
-	@for nb in $(NOTEBOOKS); do \
-		echo "▶ $$nb"; \
-		$(ENV_PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/$$nb.ipynb \
-			--ExecutePreprocessor.kernel_name=$(ENV_NAME) \
-			--ExecutePreprocessor.timeout=-1 || exit 1; \
-	done
+	conda run --no-capture-output -n $(ENV_NAME) bash run_pipeline.sh
