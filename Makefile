@@ -5,20 +5,6 @@ SHELL = /bin/bash
 # Python of the Conda environment (used directly, so that no other Python on the system is used by mistake)
 ENV_PYTHON = $$(conda info --base)/envs/$(ENV_NAME)/bin/python
 
-NOTEBOOKS = \
-	01_data_exploration \
-	02_contextual_bandit_environment \
-	03_neuralbandit1_stationary \
-	04_neuralbandit2_stationary \
-	05_neuralbandit3_original_stationary \
-	06_neuralbandit3_modified_stationary \
-	07_nonstationary \
-	08_neuralbandit1_adaptive \
-	09_neuralbandit2_adaptive \
-	10_neuralbandit3_adaptive \
-	11_baselines \
-	12_comparison
-
 .PHONY: install
 
 install:
