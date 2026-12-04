@@ -17,6 +17,7 @@ neuralbandit-drift-adaptive/
 ├── Makefile
 ├── pyproject.toml
 ├── requirements.txt
+├── run_pipeline.sh
 └── README.md
 ```
 
@@ -32,7 +33,7 @@ neuralbandit-drift-adaptive/
 | Baselines (LinUCB, CTS, Banditron) | `src/baselines.py`, Notebook 11 |
 | Experiment configurations | Configuration cell at the top of each notebook |
 | Results, plots and tables | `results/` and the outputs of each notebook; final comparison in Notebook 12 |
-| Environment specification | `requirements.txt`, `Makefile`, `pyproject.toml` |
+| Environment specification | `requirements.txt`, `Makefile`, `pyproject.toml`, `run_pipeline.sh` |
 
 ## Requirements
 
@@ -121,7 +122,7 @@ The dataset is not stored in the repository. `01_data_exploration.ipynb` downloa
 
 ## Experimental workflow
 
-After setting up the environment, execute the notebooks in numerical order, starting with `01` and ending with `12`.
+After setting up the environment, execute the notebooks in numerical order, starting with `01` and ending with `12`. You can open them one by one, or run the whole sequence from the terminal (see [Running all notebooks from the terminal](#running-all-notebooks-from-the-terminal)).
 
 The notebooks follow a sequential workflow: they introduce the data and experimental environment, implement the algorithms, evaluate adaptive approaches, and finally compare their performance. Notebooks 09 and 10 load the runs of the original algorithms saved by Notebooks 04–07, and Notebook 12 only loads the results of the other notebooks, so it must be run last.
 
@@ -142,6 +143,56 @@ The notebooks follow a sequential workflow: they introduce the data and experime
 
 Times are approximate, measured on a laptop with one notebook running at a time. All experiments use 10 runs of 2,500,000 interactions with seeds 710–719.
 
+### Running all notebooks from the terminal
+
+Instead of opening each notebook manually, you can run the full sequence (`01` to `12`, in order) with a single command. Run it from the project root. If a notebook fails, execution stops.
+
+**Option 1: Makefile**
+
+```bash
+make run
+```
+
+This runs `run_pipeline.sh` using the `neuralbandit-drift` Conda environment created by `make install`. You do not need to activate the environment first. By default, the script executes temporary copies of the notebooks, so the original `.ipynb` files are **not modified** (see [Saving outputs in the notebooks](#saving-outputs-in-the-notebooks)).
+
+**Option 2: Shell script (no `make` required)**
+
+The script does not activate the environment by itself, so activate it first (in the same terminal), depending on how you set it up:
+
+```bash
+conda activate neuralbandit-drift      # Conda
+source .venv/bin/activate              # venv (macOS / Linux)
+```
+
+Then launch the script in either of these ways:
+
+```bash
+# A) make it executable (first time only) and run it
+chmod +x run_pipeline.sh
+./run_pipeline.sh
+
+# B) or run it through bash, without chmod
+bash run_pipeline.sh
+```
+
+By default, the executed copies are written to a temporary directory that is deleted when the script ends, so the original `.ipynb` files are **not modified**. Anything the notebooks save by themselves (`data/`, `results/`) is still generated normally.
+
+#### Saving outputs in the notebooks
+
+To overwrite the notebooks with their executed outputs (plots, tables, prints), set `INPLACE=1`:
+
+```bash
+make run INPLACE=1
+# or
+INPLACE=1 bash run_pipeline.sh
+```
+
+This is recommended only for the final run with the full protocol. Test runs with reduced parameters (for example `N_RUNS = 1`) should use the default mode, so that their outputs are not saved in the notebooks and the git diffs stay small.
+
+The execution order is defined in the `NOTEBOOKS` list in `run_pipeline.sh`. To skip a notebook, remove or comment out its line there.
+
+> **Note:** the full protocol takes roughly 40 hours in total (see the table above). Because Notebooks 04–11 reuse the `.npz` files already saved in `results/`, you can safely stop and rerun the pipeline: finished runs are loaded instead of recomputed. For a quick check, set `N_RUNS = 1` as described in [Quick test](#quick-test) before launching.
+
 ### Saved runs
 
 Notebooks 04–11 save each run as an `.npz` file in `results/` and load it if it already exists, instead of running it again. To rerun an experiment from scratch, delete its `.npz` files. The `.npz` files are not stored in the repository; the per-run summaries (`run_summaries.csv`) are.
@@ -150,7 +201,7 @@ Notebooks 04–11 save each run as an `.npz` file in `results/` and load it if i
 
 To check that the code runs without waiting for the full protocol, set `N_RUNS = 1` in the configuration cell of each notebook (and also `N_STATIONARY_RUNS = 1` in Notebooks 09 and 10). With the same seeds, the results of each run are identical to those of the full protocol; only the averages over runs change.
 
-**Results and visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated.
+**Results and visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated when it is run interactively. By default, running the pipeline from the terminal does not store outputs inside the notebooks; only the files that the notebooks save by themselves (`results/`, `data/`) are kept. Use `INPLACE=1` to save the outputs in the notebooks (see [Saving outputs in the notebooks](#saving-outputs-in-the-notebooks)).
 
 ## Reference
 
