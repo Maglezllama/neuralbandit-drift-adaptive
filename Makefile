@@ -2,6 +2,10 @@ ENV_NAME = neuralbandit-drift
 PYTHON_VERSION = 3.12
 
 SHELL = /bin/bash
+
+# INPLACE=0 (default): original notebooks are not modified. INPLACE=1: overwrite them with their outputs.
+INPLACE ?= 0
+
 # Python of the Conda environment (used directly, so that no other Python on the system is used by mistake)
 ENV_PYTHON = $$(conda info --base)/envs/$(ENV_NAME)/bin/python
 
@@ -16,4 +20,4 @@ install:
 	$(ENV_PYTHON) -m ipykernel install --user --name $(ENV_NAME) --display-name "Python (NeuralBandit Drift)"
 
 run:
-	conda run --no-capture-output -n $(ENV_NAME) bash run_pipeline.sh
+	conda run --no-capture-output -n $(ENV_NAME) env INPLACE=$(INPLACE) bash run_pipeline.sh

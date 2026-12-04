@@ -153,14 +153,15 @@ Instead of opening each notebook manually, you can run the full sequence (`01` t
 make run
 ```
 
-This runs `run_pipeline.sh` using the `neuralbandit-drift` Conda environment created by `make install`. You do not need to activate the environment first. The script executes temporary copies of the notebooks, so the original `.ipynb` files are **not modified**.
+This runs `run_pipeline.sh` using the `neuralbandit-drift` Conda environment created by `make install`. You do not need to activate the environment first. By default, the script executes temporary copies of the notebooks, so the original `.ipynb` files are **not modified** (see [Saving outputs in the notebooks](#saving-outputs-in-the-notebooks)).
 
 **Option 2: Shell script (no `make` required)**
 
-The script does not activate the environment by itself, so activate the Conda environment first (in the same terminal):
+The script does not activate the environment by itself, so activate it first (in the same terminal), depending on how you set it up:
 
 ```bash
-conda activate neuralbandit-drift
+conda activate neuralbandit-drift      # Conda
+source .venv/bin/activate              # venv (macOS / Linux)
 ```
 
 Then launch the script in either of these ways:
@@ -174,7 +175,19 @@ chmod +x run_pipeline.sh
 bash run_pipeline.sh
 ```
 
-The executed copies are written to a temporary directory that is deleted when the script ends, so the original `.ipynb` files are **not modified**. Anything the notebooks save by themselves (`data/`, `results/`) is still generated normally.
+By default, the executed copies are written to a temporary directory that is deleted when the script ends, so the original `.ipynb` files are **not modified**. Anything the notebooks save by themselves (`data/`, `results/`) is still generated normally.
+
+#### Saving outputs in the notebooks
+
+To overwrite the notebooks with their executed outputs (plots, tables, prints), set `INPLACE=1`:
+
+```bash
+make run INPLACE=1
+# or
+INPLACE=1 bash run_pipeline.sh
+```
+
+This is recommended only for the final run with the full protocol. Test runs with reduced parameters (for example `N_RUNS = 1`) should use the default mode, so that their outputs are not saved in the notebooks and the git diffs stay small.
 
 The execution order is defined in the `NOTEBOOKS` list in `run_pipeline.sh`. To skip a notebook, remove or comment out its line there.
 
@@ -188,7 +201,7 @@ Notebooks 04–11 save each run as an `.npz` file in `results/` and load it if i
 
 To check that the code runs without waiting for the full protocol, set `N_RUNS = 1` in the configuration cell of each notebook (and also `N_STATIONARY_RUNS = 1` in Notebooks 09 and 10). With the same seeds, the results of each run are identical to those of the full protocol; only the averages over runs change.
 
-**Results and visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated.
+**Results and visualizations:** The results tables, performance metrics, and plots generated during each experiment can be found in their corresponding notebooks. Each notebook contains the outputs and visualizations associated with the algorithm or experimental setting being evaluated when it is run interactively. By default, running the pipeline from the terminal does not store outputs inside the notebooks; only the files that the notebooks save by themselves (`results/`, `data/`) are kept. Use `INPLACE=1` to save the outputs in the notebooks (see [Saving outputs in the notebooks](#saving-outputs-in-the-notebooks)).
 
 ## Reference
 
