@@ -153,22 +153,14 @@ Instead of opening each notebook manually, you can run the full sequence (`01` t
 make run
 ```
 
-This uses the Python of the `neuralbandit-drift` Conda environment created by `make install`, so you do not need to activate it first. Each notebook is executed and **overwritten in place** with its outputs (`--inplace`), so the `.ipynb` files will show as modified in git.
+This runs `run_pipeline.sh` using the `neuralbandit-drift` Conda environment created by `make install`. You do not need to activate the environment first. The script executes temporary copies of the notebooks, so the original `.ipynb` files are **not modified**.
 
 **Option 2: Shell script (no `make` required)**
 
-The script does not activate the environment by itself, so activate it first (in the same terminal):
-
-macOS / Linux:
+The script does not activate the environment by itself, so activate the Conda environment first (in the same terminal):
 
 ```bash
-source .venv/bin/activate
-```
-
-Windows:
-
-```powershell
-.venv\Scripts\activate
+conda activate neuralbandit-drift
 ```
 
 Then launch the script in either of these ways:
@@ -184,7 +176,7 @@ bash run_pipeline.sh
 
 The executed copies are written to a temporary directory that is deleted when the script ends, so the original `.ipynb` files are **not modified**. Anything the notebooks save by themselves (`data/`, `results/`) is still generated normally.
 
-In both options the order is defined explicitly in a `NOTEBOOKS` list (in the `Makefile` and in `run_pipeline.sh`, respectively). To skip a notebook, remove or comment out its line.
+The execution order is defined in the `NOTEBOOKS` list in `run_pipeline.sh`. To skip a notebook, remove or comment out its line there.
 
 > **Note:** the full protocol takes roughly 40 hours in total (see the table above). Because Notebooks 04–11 reuse the `.npz` files already saved in `results/`, you can safely stop and rerun the pipeline: finished runs are loaded instead of recomputed. For a quick check, set `N_RUNS = 1` as described in [Quick test](#quick-test) before launching.
 

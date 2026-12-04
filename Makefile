@@ -5,7 +5,7 @@ SHELL = /bin/bash
 # Python of the Conda environment (used directly, so that no other Python on the system is used by mistake)
 ENV_PYTHON = $$(conda info --base)/envs/$(ENV_NAME)/bin/python
 
-.PHONY: install
+.PHONY: install run
 
 install:
 	conda env remove --name $(ENV_NAME) --all -y || true
